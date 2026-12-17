@@ -1,0 +1,17 @@
+name: MOEX connection diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/moex-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test verified HTTPS connection
+        run: |
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 1 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/SBER/candles.json?interval=24&iss.meta=off' -o /tmp/moex.json
+          python -c "import json; d=json.load(open('/tmp/moex.json'))['candles']; assert d['data'], 'Empty candles'; print('Verified HTTPS; candles:', len(d['data']))"
